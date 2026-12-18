@@ -1,0 +1,517 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PokéPack Simulator | Apertura de Cartas Pokémon TCG</title>
+    <style>
+        :root {
+            --bg-dark: #060608;
+            --bg-card: #111116;
+            --bg-card-hover: #181820;
+            --primary: #fbbf24;
+            --primary-glow: rgba(251, 191, 36, 0.35);
+            --accent: #3b82f6;
+            --text-main: #f8fafc;
+            --text-muted: #94a3b8;
+            --border: rgba(255, 255, 255, 0.08);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-dark);
+            color: var(--text-main);
+            overflow-x: hidden;
+            line-height: 1.6;
+        }
+
+        .ambient-glow {
+            position: fixed;
+            top: -150px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 800px;
+            height: 500px;
+            background: radial-gradient(circle, rgba(59,130,246,0.12) 0%, rgba(251,191,36,0.06) 40%, rgba(6,6,8,0) 70%);
+            pointer-events: none;
+            z-index: -1;
+        }
+
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 1.5rem 8%;
+            border-bottom: 1px solid var(--border);
+            backdrop-filter: blur(12px);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            background: rgba(6, 6, 8, 0.85);
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-weight: 800;
+            font-size: 1.3rem;
+            letter-spacing: -0.5px;
+        }
+
+        .logo-icon {
+            width: 34px;
+            height: 34px;
+            background: linear-gradient(135deg, var(--primary), #f59e0b);
+            border-radius: 9px;
+            display: grid;
+            place-items: center;
+            color: #000;
+            font-weight: 900;
+            font-size: 1.1rem;
+        }
+
+        .nav-badge {
+            background: rgba(251, 191, 36, 0.1);
+            color: var(--primary);
+            border: 1px solid rgba(251, 191, 36, 0.3);
+            padding: 6px 14px;
+            border-radius: 99px;
+            font-size: 0.85rem;
+            font-weight: 600;
+        }
+
+        .hero {
+            display: grid;
+            grid-template-columns: 1.1fr 0.9fr;
+            align-items: center;
+            gap: 4rem;
+            padding: 5rem 8%;
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        .badge-new {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            padding: 6px 14px;
+            border-radius: 99px;
+            font-size: 0.85rem;
+            color: var(--text-muted);
+            margin-bottom: 1.5rem;
+        }
+
+        .badge-dot {
+            width: 8px;
+            height: 8px;
+            background: #22c55e;
+            border-radius: 50%;
+            box-shadow: 0 0 8px #22c55e;
+        }
+
+        h1 {
+            font-size: clamp(2.5rem, 5vw, 4rem);
+            font-weight: 800;
+            line-height: 1.1;
+            letter-spacing: -1.5px;
+            margin-bottom: 1.5rem;
+        }
+
+        h1 span {
+            background: linear-gradient(to right, #fbbf24, #fde047, #60a5fa);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .hero p {
+            color: var(--text-muted);
+            font-size: 1.15rem;
+            margin-bottom: 2.5rem;
+            max-width: 540px;
+        }
+
+        .cta-group {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 1rem;
+            align-items: center;
+        }
+
+        .btn-download {
+            display: inline-flex;
+            align-items: center;
+            gap: 12px;
+            background: var(--primary);
+            color: #09090b;
+            text-decoration: none;
+            padding: 1rem 2rem;
+            border-radius: 14px;
+            font-weight: 800;
+            font-size: 1.05rem;
+            transition: all 0.25s ease;
+            box-shadow: 0 10px 30px var(--primary-glow);
+        }
+
+        .btn-download:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 15px 40px rgba(251, 191, 36, 0.5);
+            background: #fcd34d;
+        }
+
+        .btn-secondary {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            background: var(--bg-card);
+            color: var(--text-main);
+            text-decoration: none;
+            padding: 1rem 1.5rem;
+            border-radius: 14px;
+            font-weight: 600;
+            border: 1px solid var(--border);
+            transition: 0.2s;
+        }
+
+        .btn-secondary:hover {
+            background: var(--bg-card-hover);
+            border-color: rgba(255,255,255,0.2);
+        }
+
+        .apk-meta {
+            margin-top: 1.25rem;
+            font-size: 0.85rem;
+            color: var(--text-muted);
+            display: flex;
+            flex-wrap: wrap;
+            gap: 1.5rem;
+        }
+
+        .card-showcase {
+            display: flex;
+            justify-content: center;
+            perspective: 1000px;
+        }
+
+        .holo-card {
+            width: 310px;
+            height: 430px;
+            border-radius: 20px;
+            background: linear-gradient(145deg, #1e1b4b, #0f172a);
+            border: 2px solid rgba(251, 191, 36, 0.5);
+            position: relative;
+            overflow: hidden;
+            box-shadow: 0 25px 60px rgba(0, 0, 0, 0.8), 0 0 30px rgba(251, 191, 36, 0.15);
+            transition: transform 0.1s ease-out;
+            cursor: pointer;
+            padding: 16px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            user-select: none;
+        }
+
+        .holo-card::before {
+            content: "";
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(
+                115deg,
+                transparent 20%,
+                rgba(255, 255, 255, 0.25) 45%,
+                rgba(251, 191, 36, 0.3) 50%,
+                rgba(59, 130, 246, 0.3) 55%,
+                transparent 80%
+            );
+            opacity: var(--glare-opacity, 0);
+            transform: translateX(var(--glare-x, 0%));
+            pointer-events: none;
+            transition: opacity 0.3s;
+        }
+
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-weight: 800;
+            font-size: 1rem;
+        }
+
+        .card-hp {
+            color: #ef4444;
+        }
+
+        .card-art {
+            height: 210px;
+            border-radius: 12px;
+            background: radial-gradient(circle at center, #3b82f6 0%, #1e1b4b 80%);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            border: 1px solid rgba(255,255,255,0.15);
+            position: relative;
+        }
+
+        .card-art span {
+            font-size: 4.5rem;
+            filter: drop-shadow(0 0 15px rgba(251, 191, 36, 0.8));
+        }
+
+        .card-rarity {
+            position: absolute;
+            bottom: 8px;
+            right: 10px;
+            font-size: 0.7rem;
+            background: rgba(0,0,0,0.65);
+            padding: 3px 8px;
+            border-radius: 6px;
+            color: var(--primary);
+            font-weight: 700;
+        }
+
+        .card-body {
+            background: rgba(0, 0, 0, 0.45);
+            padding: 12px;
+            border-radius: 10px;
+            font-size: 0.82rem;
+            color: #cbd5e1;
+        }
+
+        .card-footer {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.72rem;
+            color: var(--text-muted);
+        }
+
+        .features {
+            padding: 4rem 8%;
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        .section-title {
+            text-align: center;
+            margin-bottom: 3rem;
+        }
+
+        .section-title h2 {
+            font-size: 2rem;
+            font-weight: 800;
+            margin-bottom: 0.5rem;
+        }
+
+        .section-title p {
+            color: var(--text-muted);
+        }
+
+        .grid-features {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 1.5rem;
+        }
+
+        .feature-box {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            padding: 2rem;
+            border-radius: 20px;
+            transition: transform 0.25s ease, border-color 0.25s ease;
+        }
+
+        .feature-box:hover {
+            transform: translateY(-5px);
+            border-color: rgba(251, 191, 36, 0.4);
+        }
+
+        .feature-icon {
+            font-size: 1.8rem;
+            margin-bottom: 1rem;
+        }
+
+        .feature-box h3 {
+            font-size: 1.2rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .feature-box p {
+            color: var(--text-muted);
+            font-size: 0.95rem;
+        }
+
+        footer {
+            border-top: 1px solid var(--border);
+            padding: 3rem 8%;
+            text-align: center;
+            color: var(--text-muted);
+            font-size: 0.85rem;
+            margin-top: 4rem;
+        }
+
+        .disclaimer {
+            max-width: 700px;
+            margin: 1rem auto 0;
+            font-size: 0.75rem;
+            opacity: 0.6;
+        }
+
+        @media (max-width: 900px) {
+            .hero {
+                grid-template-columns: 1fr;
+                text-align: center;
+                padding-top: 3rem;
+            }
+            .hero p {
+                margin: 0 auto 2rem;
+            }
+            .cta-group, .apk-meta {
+                justify-content: center;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="ambient-glow"></div>
+
+    <header>
+        <div class="logo">
+            <div class="logo-icon">⚡</div>
+            <span>NOMBRE DE TU APP</span>
+        </div>
+        <div class="nav-badge">Android APK • Gratis</div>
+    </header>
+
+    <section class="hero">
+        <div>
+            <div class="badge-new">
+                <span class="badge-dot"></span>
+                <span>Versión 1.0 Disponible ahora</span>
+            </div>
+            <h1>Abre sobres y colecciona <span>cartas legendarias</span></h1>
+            <p>Vive la emoción de abrir sobres de Pokémon TCG desde tu celular. Consigue cartas holográficas, completa tu álbum virtual y pon a prueba tu suerte sin límites.</p>
+            
+            <div class="cta-group">
+                <a href="#ENLACE-DE-TU-APK" class="btn-download" id="downloadBtn">
+                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+                    Descargar APK (v1.0)
+                </a>
+                <a href="#ENLACE-VIRUSTOTAL" class="btn-secondary">
+                    🛡️ Analizado sin virus
+                </a>
+            </div>
+
+            <div class="apk-meta">
+                <span>📱 Android 8.0+</span>
+                <span>📦 Tamaño: 45 MB</span>
+                <span>🔒 APK Firmado</span>
+            </div>
+        </div>
+
+        <div class="card-showcase">
+            <div class="holo-card" id="holoCard">
+                <div class="card-header">
+                    <span>Charizard Ex</span>
+                    <span class="card-hp">HP 330 🔥</span>
+                </div>
+                <div class="card-art">
+                    <span>🐉</span>
+                    <div class="card-rarity">★ ULTRA RARA</div>
+                </div>
+                <div class="card-body">
+                    <strong>Tormenta Ígnea:</strong> Mueve tu cursor o desliza el dedo sobre esta carta para ver el efecto holográfico 3D.
+                </div>
+                <div class="card-footer">
+                    <span>N.º 006/165</span>
+                    <span>Edición Especial</span>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="features">
+        <div class="section-title">
+            <h2>¿Qué incluye la aplicación?</h2>
+            <p>Diseñada para fanáticos del coleccionismo y la apertura de sobres</p>
+        </div>
+
+        <div class="grid-features">
+            <div class="feature-box">
+                <div class="feature-icon">🎴</div>
+                <h3>Sobres Ilimitados</h3>
+                <p>Abre packs de distintas expansiones sin esperar tiempos de recarga ni gastar dinero real.</p>
+            </div>
+            <div class="feature-box">
+                <div class="feature-icon">✨</div>
+                <h3>Efectos Holográficos</h3>
+                <p>Disfruta de animaciones fluidas y brillos especiales al descubrir cartas raras, VMAX y Full Art.</p>
+            </div>
+            <div class="feature-box">
+                <div class="feature-icon">📖</div>
+                <h3>Pokédex y Álbum</h3>
+                <p>Guarda automáticamente tus mejores capturas y lleva el registro de tu colección completa.</p>
+            </div>
+        </div>
+    </section>
+
+    <footer>
+        <p>© 2026 <strong>Nombre de tu App</strong>. Todos los derechos reservados.</p>
+        <p class="disclaimer">Aviso legal: Esta es una aplicación creada por fans sin fines de lucro. Pokémon y los nombres de los personajes son marcas registradas de Nintendo, Creatures Inc. y GAME FREAK inc.</p>
+    </footer>
+
+    <script>
+        const card = document.getElementById('holoCard');
+
+        function handleMove(clientX, clientY) {
+            const rect = card.getBoundingClientRect();
+            const x = clientX - rect.left;
+            const y = clientY - rect.top;
+
+            const centerX = rect.width / 2;
+            const centerY = rect.height / 2;
+
+            const rotateX = ((y - centerY) / centerY) * -14;
+            const rotateY = ((x - centerX) / centerX) * 14;
+
+            card.style.transform = `rotateX(${rotateX}deg) rotateY(${rotateY}deg) scale(1.03)`;
+            card.style.setProperty('--glare-opacity', '1');
+            card.style.setProperty('--glare-x', `${((x / rect.width) * 100) - 50}%`);
+        }
+
+        function resetCard() {
+            card.style.transform = 'rotateX(0deg) rotateY(0deg) scale(1)';
+            card.style.setProperty('--glare-opacity', '0');
+        }
+
+        card.addEventListener('mousemove', (e) => {
+            handleMove(e.clientX, e.clientY);
+        });
+
+        card.addEventListener('mouseleave', resetCard);
+
+        card.addEventListener('touchmove', (e) => {
+            if (e.touches.length > 0) {
+                handleMove(e.touches[0].clientX, e.touches[0].clientY);
+            }
+        }, { passive: true });
+
+        card.addEventListener('touchend', resetCard);
+
+        document.getElementById('downloadBtn').addEventListener('click', function(e) {
+            if (this.getAttribute('href') === '#ENLACE-DE-TU-APK') {
+                e.preventDefault();
+                alert('¡Recuerda reemplazar #ENLACE-DE-TU-APK en el código HTML con el enlace real de descarga de tu archivo!');
+            }
+        });
+    </script>
+</body>
+</html>
