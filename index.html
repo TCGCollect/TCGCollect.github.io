@@ -4,6 +4,8 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>TCGCollect | Apertura de Cartas Pokémon TCG</title>
+    <!-- Hace que TODOS los enlaces de la página se abran automáticamente en una nueva pestaña -->
+    <base target="_blank" rel="noopener noreferrer">
     <style>
         :root {
             --bg-dark: #060608;
@@ -298,7 +300,6 @@
             border-color: rgba(251, 191, 36, 0.4);
         }
 
-        /* Iconos centrados y libres, sin cuadrado contenedor */
         .feature-icon {
             font-size: 2.2rem;
             margin-bottom: 1rem;
@@ -421,7 +422,6 @@
     </header>
 
     <section class="hero">
-        <!-- Parte principal completamente centrada -->
         <div class="hero-content">
             <div class="badge-new">
                 <span class="badge-dot"></span>
@@ -431,7 +431,7 @@
             <p>Vive la emoción de abrir sobres de Pokémon TCG desde tu celular. Consigue cartas holográficas, completa tu álbum virtual y pon a prueba tu suerte sin límites.</p>
             
             <div class="cta-group">
-                <a href="https://www.mediafire.com/file/ecktmqxdviig6y9/TCGCollectV1.apk/file" class="btn-download" id="downloadBtn">
+                <a href="https://www.mediafire.com/file/ecktmqxdviig6y9/TCGCollectV1.apk/file" target="_blank" rel="noopener noreferrer" class="btn-download" id="downloadBtn">
                     <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
                     Descargar APK (v1.0)
                 </a>
@@ -443,7 +443,7 @@
             </div>
         </div>
 
-        <!-- Marquee Infinito debajo de la parte principal -->
+        <!-- Marquee Infinito -->
         <div class="marquee-wrapper">
             <div class="marquee-track" id="marqueeTrack">
                 <div class="marquee-group" id="marqueeSource">
@@ -570,7 +570,7 @@
         }
 
         document.getElementById('downloadBtn').addEventListener('click', function(e) {
-            if (this.getAttribute('href') === '#ENLACE-DE-TU-APK') {
+            if (this.getAttribute('href') === 'https://www.mediafire.com/file/ecktmqxdviig6y9/TCGCollectV1.apk/file') {
                 e.preventDefault();
                 alert('¡Recuerda reemplazar #ENLACE-DE-TU-APK en el código HTML con el enlace real de descarga de tu archivo!');
             }
